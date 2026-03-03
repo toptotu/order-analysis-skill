@@ -1,6 +1,7 @@
 # Order Analysis Skill
 
 将工单分析 SOP 固化为可复用的 Claude Skill，通过 agent-browser 稳定获取内网工单数据，并利用 AI 进行自动化分析。
+本版本已针对 **Windows 10** 场景改造（PowerShell + Chrome + agent-browser）。
 
 ## 核心思路
 
@@ -26,8 +27,10 @@ order-analysis-skill/
 ├── SKILL.md                      # Skill 定义文件（Claude 使用）
 ├── README.md                     # 项目说明
 └── scripts/
-    ├── check-cdp.sh              # 检查/启动 Chrome Debug 模式
-    ├── check-agent-browser.sh    # 检查/安装 agent-browser 工具
+    ├── check-cdp.ps1             # 检查/启动 Chrome Debug 模式（Windows 10）
+    ├── check-agent-browser.ps1   # 检查/安装 agent-browser 工具（Windows 10）
+    ├── check-cdp.sh              # macOS 旧版脚本（可选）
+    ├── check-agent-browser.sh    # macOS 旧版脚本（可选）
     └── order-analysis.js         # 工单数据获取脚本模板
 ```
 
@@ -36,18 +39,19 @@ order-analysis-skill/
 ### 1. 环境准备
 
 确保系统已安装：
-- macOS（当前脚本针对 Mac 优化）
+- Windows 10
 - Google Chrome
-- Node.js（脚本会自动检查安装）
+- PowerShell 5.1+（Windows 10 默认可用）
+- Node.js（脚本会自动检查并尝试安装）
 
 ### 2. 首次运行
 
 在 Claude Code 中直接触发 Skill，或手动执行：
 
-```bash
+```powershell
 # 步骤 1: 前置检查
-sh scripts/check-cdp.sh
-sh scripts/check-agent-browser.sh
+powershell -ExecutionPolicy Bypass -File .\scripts\check-cdp.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\check-agent-browser.ps1
 
 # 步骤 2: 打开工单系统（替换为实际内网地址）
 agent-browser --cdp 9222 open "https://inner.example.com"
@@ -55,15 +59,18 @@ agent-browser --cdp 9222 open "https://inner.example.com"
 # 步骤 3: 人工登录系统（在打开的浏览器中完成登录）
 
 # 步骤 4: 准备输出目录
-OUTPUT_DIR=".output/order-analysis/$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$OUTPUT_DIR"
+$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$OUTPUT_DIR = ".output\order-analysis\$timestamp"
+New-Item -ItemType Directory -Path $OUTPUT_DIR -Force | Out-Null
 
 # 步骤 5: 获取工单数据
-agent-browser --cdp 9222 eval "$(cat scripts/order-analysis.js)" > "$OUTPUT_DIR/order.json"
+agent-browser --cdp 9222 eval (Get-Content -Raw .\scripts\order-analysis.js) | Set-Content -Path "$OUTPUT_DIR\order.json" -Encoding utf8
 
 # 步骤 6: AI 分析并生成报告
 # 此步骤由 Claude 自动完成，读取 order.json 并输出分析报告到 $OUTPUT_DIR/order_report.md
 ```
+
+> 如果执行脚本时遇到执行策略限制，可先执行：`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
 
 ### 3. 配置工单数据源
 

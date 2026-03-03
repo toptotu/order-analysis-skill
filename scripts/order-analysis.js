@@ -9,7 +9,7 @@ var result = fetch("https://inner.example.com/api/order-analysis", {
     "priority": "u=1, i",
     "sec-ch-ua": "\"Google Chrome\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
     "sec-ch-ua-mobile": "?0",
-    "sec-ch-ua-platform": "\"macOS\"",
+    "sec-ch-ua-platform": "\"Windows\"",
     "sec-fetch-dest": "empty",
     "sec-fetch-mode": "cors",
     "sec-fetch-site": "same-origin"
