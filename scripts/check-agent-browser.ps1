@@ -30,55 +30,55 @@ function Refresh-Path {
 
 function Install-NodeIfMissing {
     if (Get-Command node -ErrorAction SilentlyContinue) {
-        Write-Info "Node.js 已安装: $(node --version)"
+        Write-Info "Node.js already installed: $(node --version)"
         return
     }
 
-    Write-Warn "Node.js 未安装，开始安装 Node.js LTS..."
+    Write-Warn "Node.js not found, installing Node.js LTS..."
 
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        throw "未检测到 winget，无法自动安装 Node.js。请先手动安装 Node.js LTS。"
+        throw "winget not found. Install Node.js LTS manually first."
     }
 
     winget install --id OpenJS.NodeJS.LTS --silent --accept-source-agreements --accept-package-agreements
     Refresh-Path
 
     if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-        throw "Node.js 安装后仍不可用，请重启终端后重试。"
+        throw "Node.js still unavailable after install. Restart terminal and retry."
     }
 
-    Write-Info "Node.js 安装成功: $(node --version)"
+    Write-Info "Node.js installed: $(node --version)"
 }
 
 function Install-AgentBrowser {
     if (Get-Command agent-browser -ErrorAction SilentlyContinue) {
-        Write-Info "agent-browser 已安装，跳过安装步骤"
+        Write-Info "agent-browser already installed, skipping install"
         return
     }
 
-    Write-Warn "agent-browser 未安装，开始全局安装..."
+    Write-Warn "agent-browser not found, installing globally..."
 
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
-        throw "npm 不可用，请确认 Node.js 安装完整。"
+        throw "npm not available. Verify Node.js installation."
     }
 
     npm install -g agent-browser
     Refresh-Path
 
     if (-not (Get-Command agent-browser -ErrorAction SilentlyContinue)) {
-        throw "agent-browser 安装后未找到命令，请重启终端后再试。"
+        throw "agent-browser command not found after install. Restart terminal and retry."
     }
 
-    Write-Info "agent-browser 安装成功"
+    Write-Info "agent-browser installed successfully"
 }
 
 try {
     Write-Host ""
-    Write-Info "agent-browser 环境检查脚本 (Windows 10)"
+    Write-Info "agent-browser environment check script (Windows 10)"
     Write-Host ""
 
     if (-not (Test-IsWindows)) {
-        throw "该脚本仅支持 Windows 10 环境，请在 Windows PowerShell 中运行。"
+        throw "This script supports Windows only. Run it in Windows PowerShell."
     }
 
     Install-NodeIfMissing

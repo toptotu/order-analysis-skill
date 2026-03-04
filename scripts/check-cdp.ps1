@@ -57,11 +57,11 @@ function Get-ChromePath {
 }
 
 function Start-ChromeDebug {
-    Write-Info "正在启动 Chrome Debug 模式..."
+    Write-Info "Starting Chrome in debug mode..."
 
     $chromePath = Get-ChromePath
     if (-not $chromePath) {
-        throw "未找到 Chrome 浏览器，请先安装 Google Chrome。"
+        throw "Google Chrome not found. Please install Chrome first."
     }
 
     New-Item -ItemType Directory -Path $UserDataDir -Force | Out-Null
@@ -74,17 +74,17 @@ function Start-ChromeDebug {
     )
 
     Start-Process -FilePath $chromePath -ArgumentList $args | Out-Null
-    Write-Info "Chrome 启动命令已执行，等待服务就绪..."
+    Write-Info "Chrome launch command executed, waiting for debug endpoint..."
 
     $maxAttempts = 15
     for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
         Start-Sleep -Seconds 1
         if (Test-DebugMode) {
-            Write-Info "Chrome Debug 模式已成功启动。"
+            Write-Info "Chrome debug mode started successfully."
             return $true
         }
 
-        Write-Info "等待中... ($attempt/$maxAttempts)"
+        Write-Info "Waiting... ($attempt/$maxAttempts)"
     }
 
     return $false
@@ -92,36 +92,36 @@ function Start-ChromeDebug {
 
 function Show-ConnectionInfo {
     Write-Info "=========================================="
-    Write-Info "Chrome Debug 模式运行中"
-    Write-Info "调试端口: $DebugPort"
-    Write-Info "端点地址: $DebugUrl"
+    Write-Info "Chrome debug mode is running"
+    Write-Info "Debug port: $DebugPort"
+    Write-Info "Endpoint: $DebugUrl"
     Write-Info "=========================================="
 }
 
 try {
     Write-Host ""
-    Write-Info "Chrome Debug 模式检查脚本 (Windows 10)"
+    Write-Info "Chrome debug check script (Windows 10)"
     Write-Host ""
 
     if (-not (Test-IsWindows)) {
-        throw "该脚本仅支持 Windows 10 环境，请在 Windows PowerShell 中运行。"
+        throw "This script supports Windows only. Run it in Windows PowerShell."
     }
 
     if (Test-DebugMode) {
-        Write-Info "Chrome Debug 模式已在运行"
+        Write-Info "Chrome debug mode is already running"
         Show-ConnectionInfo
         exit 0
     }
 
-    Write-Warn "Chrome Debug 模式未启动"
+    Write-Warn "Chrome debug mode is not running"
 
     if (Start-ChromeDebug) {
         Show-ConnectionInfo
         exit 0
     }
 
-    Write-Err "无法启动 Chrome Debug 模式"
-    Write-Err "提示: 可能是端口被占用，请检查 9222 端口后重试。"
+    Write-Err "Failed to start Chrome debug mode"
+    Write-Err "Hint: Port 9222 may be in use. Check the port and retry."
     exit 1
 } catch {
     Write-Err $_.Exception.Message
