@@ -1,0 +1,7 @@
+# 每行一个主题，支持两种格式：
+# 1) 仅主题名：主题A
+# 2) 中文主题|英文检索词：6G安全技术|6G security
+# 说明：建议优先使用格式 2，以提升英文源（如 arXiv）召回率。
+
+6G安全技术|6G security
+安全攻击模式|cyber attack techniques threat intelligence
