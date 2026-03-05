@@ -10,6 +10,7 @@ OUTPUT_ROOT="${SKILL_ROOT}/.output"
 LOOKBACK_DAYS=1
 MAX_NEWS=10
 MAX_PAPERS=5
+GENERATE_REPORT=1
 
 usage() {
   cat <<'EOF'
@@ -22,6 +23,7 @@ Options:
   --days <int>           Lookback days (default: 1)
   --max-news <int>       Max news per source/topic (default: 10)
   --max-papers <int>     Max papers per topic (default: 5)
+  --skip-report          Only collect raw data, skip markdown generation
   -h, --help             Show this help message
 EOF
 }
@@ -48,6 +50,10 @@ while [[ $# -gt 0 ]]; do
       MAX_PAPERS="$2"
       shift 2
       ;;
+    --skip-report)
+      GENERATE_REPORT=0
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
@@ -72,6 +78,9 @@ mkdir -p "${OUTPUT_DIR}"
 
 RAW_JSON="${OUTPUT_DIR}/insight_raw.json"
 META_JSON="${OUTPUT_DIR}/run_meta.json"
+REPORT_MD="${OUTPUT_DIR}/daily_insight_report.md"
+BRIEF_MD="${OUTPUT_DIR}/executive_brief.md"
+TREND_LOG="${OUTPUT_ROOT}/trend_log.md"
 
 python3 "${SCRIPT_DIR}/fetch_tech_insights.py" \
   --topics-file "${TOPICS_FILE}" \
@@ -79,6 +88,14 @@ python3 "${SCRIPT_DIR}/fetch_tech_insights.py" \
   --days "${LOOKBACK_DAYS}" \
   --max-news "${MAX_NEWS}" \
   --max-papers "${MAX_PAPERS}"
+
+if [[ "${GENERATE_REPORT}" -eq 1 ]]; then
+  python3 "${SCRIPT_DIR}/generate_insight_report.py" \
+    --input "${RAW_JSON}" \
+    --report "${REPORT_MD}" \
+    --brief "${BRIEF_MD}" \
+    --trend-log "${TREND_LOG}"
+fi
 
 cat > "${META_JSON}" <<EOF
 {
@@ -88,7 +105,11 @@ cat > "${META_JSON}" <<EOF
   "lookback_days": ${LOOKBACK_DAYS},
   "max_news": ${MAX_NEWS},
   "max_papers": ${MAX_PAPERS},
-  "raw_json": "${RAW_JSON}"
+  "raw_json": "${RAW_JSON}",
+  "report_generated": ${GENERATE_REPORT},
+  "daily_report_md": "${REPORT_MD}",
+  "executive_brief_md": "${BRIEF_MD}",
+  "trend_log_md": "${TREND_LOG}"
 }
 EOF
 

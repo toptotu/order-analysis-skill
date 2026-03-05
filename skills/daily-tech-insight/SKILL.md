@@ -29,12 +29,21 @@ bash skills/daily-tech-insight/scripts/run_daily_insight.sh --days 1
 该目录至少包含：
 - `insight_raw.json`：多源原始信号（Google News、Bing News、arXiv）
 - `run_meta.json`：运行参数和元信息
+- `daily_insight_report.md`：自动生成的完整版报告
+- `executive_brief.md`：自动生成的高管版简报
 
 ### 步骤 3：生成洞察报告
-读取 `OUTPUT_DIR/insight_raw.json`，输出两个文件：
+默认情况下，`run_daily_insight.sh` 会自动读取 `OUTPUT_DIR/insight_raw.json` 并生成：
 
 1. `OUTPUT_DIR/daily_insight_report.md`（完整版）  
-2. `OUTPUT_DIR/executive_brief.md`（高管速览，<= 12 条 bullet）
+2. `OUTPUT_DIR/executive_brief.md`（高管速览，<= 12 条 bullet）  
+3. `skills/daily-tech-insight/.output/trend_log.md`（连续观察日志，自动追加）
+
+如需仅采集原始数据，可执行：
+
+```bash
+bash skills/daily-tech-insight/scripts/run_daily_insight.sh --days 1 --skip-report
+```
 
 写作要求：
 - 明确区分 **事实** 与 **推断**
@@ -46,16 +55,11 @@ bash skills/daily-tech-insight/scripts/run_daily_insight.sh --days 1
   - 72 小时行动建议（可执行）
 - 引用来源链接（来自原始 JSON）
 
-### 步骤 4：更新连续观察记录
-在 `skills/daily-tech-insight/.output/trend_log.md` 末尾追加一段“今日增量观察”，格式：
-
-```markdown
-## YYYY-MM-DD
-- 主题: ...
-- 新信号: ...
-- 与昨日相比变化: ...
-- 需跟踪事项: ...
-```
+### 步骤 4：人工复核并二次增强（建议）
+脚本已自动生成报告，但建议在提交给团队前做 3 项人工复核：
+1. 删除与主题低相关的噪声条目。  
+2. 对高风险判断补充你的业务上下文。  
+3. 把“72 小时行动建议”映射为具体负责人和截止时间。  
 
 ---
 
